@@ -2,6 +2,7 @@
 # Builds dist/ArdentOpti.exe and dist/ArdentOpti-Setup.exe (Windows x64) from Linux/macOS.
 set -e
 cd "$(dirname "$0")"
+mkdir -p dist
 VERSION=$(sed -n 's/^const appVersion = "\(.*\)"/\1/p' app/core.go)
 python3 -I tools/mkres.py dist/ArdentOpti.ico app/rsrc_windows_amd64.syso setup/rsrc_windows_amd64.syso "$VERSION"
 go test ./app/ ./setup/ ./ngui/
