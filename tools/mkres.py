@@ -153,7 +153,7 @@ def build_syso(path, imgs, manifest, verinfo=None):
 
 if __name__ == "__main__":
     ico, app_syso, setup_syso = sys.argv[1:4]
-    version = sys.argv[4] if len(sys.argv) > 4 else "0.6.0"
+    version = sys.argv[4] if len(sys.argv) > 4 else "0.7.0"
     imgs = make_icon(ico)
     build_syso(app_syso, imgs, MANIFEST.format(name="Opti", level="requireAdministrator"),
                version_info(version, "Ardent Opti", "ArdentOpti.exe"))
