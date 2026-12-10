@@ -28,7 +28,7 @@
 | 🧪 **Benchmark** | Score CPU, mémoire et disque, comparaison avant/après optimisation. |
 | 🕒 **Historique** | Chaque session de jeu : FPS moyen, 1% low, températures, rapport à coller sur Discord. |
 | 🧹 **Nettoyage** | Fichiers temporaires, cache shaders, corbeille, caches des jeux, applis au démarrage. |
-| 📦 **Applications** *(nouveau en 0.6)* | Toutes les applis installées avec leur taille et un avis : **à supprimer**, **sans risque** ou **indispensable**. Coche, puis désinstalle tout d'un coup. Les applis indispensables à Windows ne peuvent pas être cochées. |
+| 📦 **Applications** | Toutes les applis installées avec leur taille et un avis : **à supprimer**, **sans risque** ou **indispensable**. Choisis un disque (C:, D:…) pour ne voir et ne supprimer que ce qui est dessus. Coche, puis désinstalle tout d'un coup. Les applis indispensables à Windows ne peuvent pas être cochées. |
 | 🔒 **100 % réversible** | Les réglages d'origine sont sauvegardés avant toute modification. « Tout restaurer » remet Windows comme avant. |
 
 ## Aperçu
@@ -43,7 +43,7 @@
 <tr><td><img src="docs/screens/network.png" alt="Réseau"></td><td><img src="docs/screens/overlay.png" alt="Overlay"></td></tr>
 <tr><td align="center">DNS et latence</td><td align="center">Overlay en jeu</td></tr>
 <tr><td colspan="2"><img src="docs/screens/apps.png" alt="Applications"></td></tr>
-<tr><td colspan="2" align="center">Gestionnaire d'applications (0.6)</td></tr>
+<tr><td colspan="2" align="center">Gestionnaire d'applications, par disque</td></tr>
 </table>
 
 ## Installation
@@ -59,7 +59,7 @@ Les mises à jour suivantes s'installent depuis l'appli (Paramètres → Mises �
 
 ## Bêta : ce qu'il faut savoir
 
-- Version **0.6 bêta** : signale les bugs dans les [Issues](https://github.com/insomniac31/ardent-opti/issues).
+- Version **0.7 bêta** : signale les bugs dans les [Issues](https://github.com/insomniac31/ardent-opti/issues).
 - Le compteur FPS fonctionne avec les jeux **DirectX 9, 11 et 12** (pas Vulkan / OpenGL pour l'instant).
 - L'overlay ne s'affiche pas en **plein écran exclusif** : utilise le mode « fenêtré sans bordure ».
 - Les gains dépendent du PC : sur une machine déjà propre, attends surtout des FPS **plus stables** et moins de micro-saccades, pas des miracles.
@@ -86,9 +86,9 @@ Publier une version : voir [RELEASE.md](RELEASE.md).
 <a id="english"></a>
 ## English
 
-**Ardent Opti** is a free Windows 10/11 optimizer for gamers: one-click profiles (Performance, Balanced, Cool), automatic Game Mode for FiveM/GTA V, Fortnite, Valorant, CS2, Roblox and Minecraft, hardware-aware recommendations, in-game overlay (FPS, 1% low, ping, temperatures), DNS and latency tests, a before/after benchmark, session history, cleanup tools and an installed-apps manager (size, verdict, bulk uninstall). Every change is backed up and can be undone in one click. The interface is available in French and English (follows the Windows language).
+**Ardent Opti** is a free Windows 10/11 optimizer for gamers: one-click profiles (Performance, Balanced, Cool), automatic Game Mode for FiveM/GTA V, Fortnite, Valorant, CS2, Roblox and Minecraft, hardware-aware recommendations, in-game overlay (FPS, 1% low, ping, temperatures), DNS and latency tests, a before/after benchmark, session history, cleanup tools and an installed-apps manager (size, verdict, per-drive filter, bulk uninstall). Every change is backed up and can be undone in one click. The interface is available in French and English (follows the Windows language).
 
-**[Download ArdentOpti-Setup.exe](https://github.com/insomniac31/ardent-opti/releases/latest/download/ArdentOpti-Setup.exe)** · beta 0.6 · [report a bug](https://github.com/insomniac31/ardent-opti/issues)
+**[Download ArdentOpti-Setup.exe](https://github.com/insomniac31/ardent-opti/releases/latest/download/ArdentOpti-Setup.exe)** · beta 0.7 · [report a bug](https://github.com/insomniac31/ardent-opti/issues)
 
 ## Licence
 

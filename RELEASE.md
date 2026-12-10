@@ -11,7 +11,7 @@
 
 ## 2. Publier sur GitHub
 1. Sur le dépôt : **Releases → Draft a new release**.
-2. Tag : `v0.6.0` (même numéro que `appVersion`, précédé de `v`).
+2. Tag : `v0.7.0` (même numéro que `appVersion`, précédé de `v`).
 3. Ajoute **les deux fichiers** de `dist/` en pièces jointes, avec exactement ces noms.
 4. Écris le changelog dans la description (il s'affiche dans l'appli).
 5. **Publish release** (pas « pre-release » ni brouillon : l'appli lit `releases/latest`).
