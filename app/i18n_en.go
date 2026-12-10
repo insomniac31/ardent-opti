@@ -366,4 +366,5 @@ var enDict = map[string]string{
 	"Composant de Windows : le retirer bloque mises à jour ou sécurité.":           "Windows component: removing it breaks updates or security.",
 	"Préinstallée et rarement utilisée : tu peux la supprimer.":                    "Preinstalled and rarely used: you can remove it.",
 	"Installée par toi ou le fabricant : Windows n'en a pas besoin.":               "Installed by you or the maker: Windows doesn't need it.",
+	"Tous les disques": "All drives", "%v libres sur %v": "%v free of %v", "%v Disque local": "%v Local disk", "%v applis": "%v apps",
 }

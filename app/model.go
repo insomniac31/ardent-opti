@@ -127,5 +127,6 @@ type backend interface {
 	InstallUpdate(u *updateInfo) error
 
 	InstalledApps() []appEntry
+	Drives() []driveInfo
 	UninstallApp(id string) error
 }

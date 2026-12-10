@@ -16,7 +16,12 @@ type appsState struct {
 	appQuery  string
 	appSort   string // "size" | "name"
 	appRun    string // progress while uninstalling
+	appDrive  string // "" = all drives, else "C:", "D:"…
+	drives    []driveInfo
 }
+
+// onDrive tells if an app is shown for the selected drive.
+func (u *ui) onDrive(e appEntry) bool { return u.appDrive == "" || e.Drive == u.appDrive }
 
 var verdictLabel = [3]string{"À supprimer", "Sans risque", "Indispensable"}
 var verdictTitle = [3]string{"Recommandées à supprimer", "Supprimables sans risque", "Indispensables à Windows"}
@@ -24,12 +29,12 @@ var verdictColor = [3]ngui.Color{cWa, cOk, cMut}
 
 func (u *ui) loadApps() {
 	u.async("load:apps", func() func() {
-		a := u.be.InstalledApps()
+		a, d := u.be.InstalledApps(), u.be.Drives()
 		return func() {
-			u.apps = a
+			u.apps, u.drives = a, d
 			keep := map[string]bool{}
 			for _, e := range a {
-				if u.appSel[e.ID] && e.Verdict != verdictKeep {
+				if u.appSel[e.ID] && e.Verdict != verdictKeep && u.onDrive(e) {
 					keep[e.ID] = true
 				}
 			}
@@ -57,7 +62,7 @@ func (u *ui) toggleApp(id string) {
 		return
 	}
 	for _, e := range u.apps {
-		if e.ID == id && e.Verdict != verdictKeep {
+		if e.ID == id && e.Verdict != verdictKeep && u.onDrive(e) {
 			if u.appSel == nil {
 				u.appSel = map[string]bool{}
 			}
@@ -80,6 +85,13 @@ func (u *ui) clickApps(arg string) {
 			f = ""
 		}
 		u.appFilter = f
+	case strings.HasPrefix(arg, "drive:") && !u.busy["apps:run"]:
+		u.appDrive = strings.TrimPrefix(arg, "drive:")
+		for _, e := range u.apps { // only apps of the chosen drive stay ticked
+			if !u.onDrive(e) {
+				delete(u.appSel, e.ID)
+			}
+		}
 	case strings.HasPrefix(arg, "sort:"):
 		u.appSort = strings.TrimPrefix(arg, "sort:")
 	case arg == "reco" && !u.busy["apps:run"]:
@@ -87,7 +99,7 @@ func (u *ui) clickApps(arg string) {
 			u.appSel = map[string]bool{}
 		}
 		for _, e := range u.apps {
-			if e.Verdict == verdictBloat {
+			if e.Verdict == verdictBloat && u.onDrive(e) {
 				u.appSel[e.ID] = true
 			}
 		}
@@ -170,10 +182,15 @@ func (u *ui) pageApps(c *ngui.Canvas, x, cw float64) float64 {
 		return y + 90
 	}
 
+	y = u.driveCards(c, x, y, cw)
+
 	// summary cards double as filters
 	var count [3]int
 	var total [3]int64
 	for _, e := range u.apps {
+		if !u.onDrive(e) {
+			continue
+		}
 		count[e.Verdict]++
 		total[e.Verdict] += e.Size
 	}
@@ -216,7 +233,7 @@ func (u *ui) pageApps(c *ngui.Canvas, x, cw float64) float64 {
 	q := strings.ToLower(strings.TrimSpace(u.appQuery))
 	var list []appEntry
 	for _, e := range u.apps {
-		if u.appFilter != "" && fmt.Sprint(e.Verdict) != u.appFilter {
+		if !u.onDrive(e) || u.appFilter != "" && fmt.Sprint(e.Verdict) != u.appFilter {
 			continue
 		}
 		if q != "" && !strings.Contains(strings.ToLower(e.Name+" "+e.Publisher), q) {
@@ -279,10 +296,10 @@ func (u *ui) pageApps(c *ngui.Canvas, x, cw float64) float64 {
 		nameMax := sizeX - (x + 56) - 24
 		name := ngui.Ellipsize(c, e.Name, 14, 600, nameMax)
 		c.Text(N{x + 56, ry + 11, nameMax, 20}, name, 14, 600, cW, ngui.AlignLeft)
-		if e.Publisher != "" {
+		if sub := strings.Trim(e.Drive+" · "+e.Publisher, " ·"); sub != "" {
 			nx := x + 56 + c.TW(name, 14, 600) + 10
 			if pw := sizeX - 24 - nx; pw > 60 {
-				c.Text(N{nx, ry + 12, pw, 18}, ngui.Ellipsize(c, e.Publisher, 12.5, 400, pw), 12.5, 400, cDimm, ngui.AlignLeft)
+				c.Text(N{nx, ry + 12, pw, 18}, ngui.Ellipsize(c, sub, 12.5, 400, pw), 12.5, 400, cDimm, ngui.AlignLeft)
 			}
 		}
 		c.Text(N{x + 56, ry + 33, nameMax, 18}, e.Why, 12.5, 400, cMut, ngui.AlignLeft)
@@ -318,4 +335,51 @@ func (u *ui) appsBar(c *ngui.Canvas, w, h float64) {
 	nb := c.ButtonW("Tout décocher", false)
 	c.Button(N{w - 40 - ub, r.Y + 16, ub, 40}, "apps:run", "Désinstaller", "trash", ngui.BtnPrimary, false)
 	c.Button(N{w - 40 - ub - 12 - nb, r.Y + 16, nb, 40}, "apps:none", "Tout décocher", "", ngui.BtnNormal, false)
+}
+
+// driveCards draws the drive picker ("Tous les disques", C:, D:…) when the PC has more than one drive.
+func (u *ui) driveCards(c *ngui.Canvas, x, y, cw float64) float64 {
+	if len(u.drives) < 2 {
+		return y
+	}
+	n := float64(len(u.drives) + 1)
+	gap := 12.0
+	w := (cw - (n-1)*gap) / n
+	for i := 0; i <= len(u.drives); i++ {
+		r := N{x + float64(i)*(w+gap), y, w, 78}
+		letter, title, sub, pct := "", "Tous les disques", fmt.Sprintf("%d applis", len(u.apps)), -1.0
+		if i > 0 {
+			d := u.drives[i-1]
+			letter = d.Letter
+			title = d.Letter + " " + d.Label
+			if d.System {
+				title = d.Letter + " Windows"
+			} else if d.Label == "" {
+				title = d.Letter + " Disque local"
+			}
+			sub = fmt.Sprintf("%s libres sur %s", sizeStr(d.Free), sizeStr(d.Total))
+			pct = 1 - float64(d.Free)/float64(d.Total)
+		}
+		id := "apps:drive:" + letter
+		c.Card(r)
+		if u.appDrive == letter {
+			c.Border(r, ngui.Radius, cW, 1.4)
+		} else if c.IsHover(id) {
+			c.Border(r, ngui.Radius, cLn2, 1.4)
+		}
+		c.Icon("disk", r.X+16, r.Y+14, 18, cMut)
+		c.Text(N{r.X + 42, r.Y + 12, r.W - 58, 22}, ngui.Ellipsize(c, title, 14, 600, r.W-58), 14, 600, cW, ngui.AlignLeft)
+		c.Text(N{r.X + 16, r.Y + 38, r.W - 32, 18}, sub, 12.5, 400, cMut, ngui.AlignLeft)
+		if pct >= 0 {
+			bar := N{r.X + 16, r.Y + 62, r.W - 32, 4}
+			c.Fill(bar, 2, cS3)
+			col := cW
+			if pct > .9 {
+				col = cWa
+			}
+			c.Fill(N{bar.X, bar.Y, bar.W * pct, 4}, 2, col)
+		}
+		c.HitArea(r, id)
+	}
+	return y + 78 + 20
 }

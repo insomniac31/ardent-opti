@@ -163,6 +163,7 @@ func (winBackend) CheckUpdate() (*updateInfo, error)    { return checkUpdate(app
 
 func (winBackend) InstalledApps() []appEntry    { return listInstalledApps() }
 func (winBackend) UninstallApp(id string) error { return uninstallApp(id) }
+func (winBackend) Drives() []driveInfo          { return listDrives() }
 
 func (winBackend) Driver() driverView {
 	d := gpuDriver()

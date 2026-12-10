@@ -57,3 +57,19 @@ func TestUninstallCmd(t *testing.T) {
 		}
 	}
 }
+
+func TestDriveOf(t *testing.T) {
+	for _, c := range [][2]string{
+		{`D:\SteamLibrary\steamapps\common\GTA V`, "D:"},
+		{`"e:\Games\uninstall.exe" /S`, "E:"},
+		{`MsiExec.exe /X{12345678-1234-1234-1234-123456789ABC}`, ""},
+		{``, ""},
+	} {
+		if got := driveOf(c[0]); got != c[1] {
+			t.Errorf("%q: got %q, want %q", c[0], got, c[1])
+		}
+	}
+	if got := driveOf("", `C:\Program Files\App\app.exe,0`); got != "C:" {
+		t.Errorf("fallback path: got %q", got)
+	}
+}

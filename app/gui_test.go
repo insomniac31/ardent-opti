@@ -129,8 +129,19 @@ func (f *fakeBE) InstalledApps() []appEntry {
 		mk("Easy Anti-Cheat", "", "Epic Games, Inc.", .05, false),
 		mk("Bing Weather", "Microsoft.BingWeather", "Microsoft Corporation", .03, true),
 		mk("7-Zip 24.08 (x64)", "", "Igor Pavlov", 0, false),
+		mk("WildTangent Games", "", "WildTangent", 1.2, false),
+	}
+	for i := range l {
+		l[i].Drive = "C:"
+		switch l[i].Name {
+		case "Call of Duty", "Steam", "Discord", "WildTangent Games":
+			l[i].Drive = "D:"
+		}
 	}
 	return l
+}
+func (f *fakeBE) Drives() []driveInfo {
+	return []driveInfo{{"C:", "", 52 << 30, 476 << 30, true}, {"D:", "Jeux", 610 << 30, 931 << 30, false}}
 }
 func (f *fakeBE) UninstallApp(string) error { return nil }
 
@@ -229,6 +240,30 @@ func TestPagesPaint(t *testing.T) {
 	if len(u.appSel) != 0 || u.appRun != "" {
 		t.Error("selection not cleared after uninstall")
 	}
+	u.appSel = nil
+
+	// drive picker: on D:, "tick recommended" only ticks D: apps, and switching drive drops other ticks
+	u.click("apps:reco")
+	u.click("apps:drive:D:")
+	for id := range u.appSel {
+		if id != "t:WildTangent Games" {
+			t.Errorf("drive D: kept %s ticked", id)
+		}
+	}
+	u.click("apps:reco")
+	if len(u.appSel) != 1 || !u.appSel["t:WildTangent Games"] {
+		t.Errorf("drive D: reco selected %v", u.appSel)
+	}
+	u.click("app:t:Clipchamp") // on C:, hidden while D: is chosen
+	if u.appSel["t:Clipchamp"] {
+		t.Error("ticked an app from another drive")
+	}
+	c = paintPage(u, "apps", 1280, 820)
+	if dir != "" {
+		b, _ := json.Marshal(map[string]any{"w": 1280, "h": 820, "ops": c.Ops})
+		os.WriteFile(filepath.Join(dir, "apps_drive.json"), b, 0o644)
+	}
+	u.click("apps:drive:")
 	u.appSel = nil
 
 	// interactions: toggle a section, then the save bar appears with a save button

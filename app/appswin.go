@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"sort"
@@ -78,7 +79,8 @@ func listInstalledApps() []appEntry {
 			pub := regText(h.root, k, "Publisher")
 			v, why := classifyApp(name, sub, pub)
 			id := "reg:" + h.tag + "|" + k
-			out = append(out, appEntry{ID: id, Name: name, Publisher: pub, Size: int64(regNum(h.root, k, "EstimatedSize")) * 1024, Verdict: v, Why: why})
+			drive := driveOf(regText(h.root, k, "InstallLocation"), regText(h.root, k, "DisplayIcon"), un)
+			out = append(out, appEntry{ID: id, Name: name, Publisher: pub, Size: int64(regNum(h.root, k, "EstimatedSize")) * 1024, Verdict: v, Why: why, Drive: drive})
 			src[id] = appSrc{root: h.root, key: k, uninstall: un, quiet: regText(h.root, k, "QuietUninstallString"), verdict: v, name: name}
 			if loc := regText(h.root, k, "InstallLocation"); loc != "" {
 				locs[id] = strings.Trim(loc, `"`)
@@ -100,7 +102,7 @@ func listInstalledApps() []appEntry {
 			name := appxName(f[0])
 			v, why := classifyApp(name, f[0], pub)
 			id := "appx:" + f[1]
-			out = append(out, appEntry{ID: id, Name: name, Publisher: pub, Verdict: v, Why: why, Store: true})
+			out = append(out, appEntry{ID: id, Name: name, Publisher: pub, Verdict: v, Why: why, Store: true, Drive: driveOf(f[2])})
 			src[id] = appSrc{appx: f[1], verdict: v, name: name}
 			locs[id] = f[2]
 		}
@@ -185,4 +187,35 @@ func uninstallApp(id string) error {
 		time.Sleep(2 * time.Second)
 	}
 	return fmt.Errorf(tr("%v n'est pas désinstallée : termine ou relance sa fenêtre de désinstallation"), s.name)
+}
+
+var (
+	pGetLogicalDrives      = kernel32.NewProc("GetLogicalDrives")
+	pGetDriveTypeW         = kernel32.NewProc("GetDriveTypeW")
+	pGetVolumeInformationW = kernel32.NewProc("GetVolumeInformationW")
+)
+
+// listDrives returns the fixed (internal) drives with their free space.
+func listDrives() []driveInfo {
+	sys := strings.ToUpper(strings.TrimSpace(os.Getenv("SystemDrive")))
+	mask, _, _ := pGetLogicalDrives.Call()
+	var out []driveInfo
+	for i := 0; i < 26; i++ {
+		if mask&(1<<i) == 0 {
+			continue
+		}
+		l := string(rune('A'+i)) + ":"
+		root := u16(l + `\`)
+		if t, _, _ := pGetDriveTypeW.Call(ptr(root)); t != 3 { // DRIVE_FIXED only
+			continue
+		}
+		var free, total, tfree uint64
+		if r, _, _ := pGetDiskFreeSpaceExW.Call(ptr(root), ptr(&free), ptr(&total), ptr(&tfree)); r == 0 || total == 0 {
+			continue
+		}
+		var label [261]uint16
+		pGetVolumeInformationW.Call(ptr(root), ptr(&label[0]), uintptr(len(label)), 0, 0, 0, 0, 0)
+		out = append(out, driveInfo{Letter: l, Label: syscall.UTF16ToString(label[:]), Free: int64(free), Total: int64(total), System: l == sys})
+	}
+	return out
 }

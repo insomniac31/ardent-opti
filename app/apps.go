@@ -22,6 +22,26 @@ type appEntry struct {
 	Verdict   int
 	Why       string
 	Store     bool
+	Drive     string // "C:", "D:"… ("" = unknown)
+}
+
+type driveInfo struct {
+	Letter      string // "C:"
+	Label       string
+	Free, Total int64
+	System      bool // Windows is installed here
+}
+
+var drivePathRe = regexp.MustCompile(`^"?([A-Za-z]):\\`)
+
+// driveOf returns the drive letter of the first path that has one ("D:"), else "".
+func driveOf(paths ...string) string {
+	for _, p := range paths {
+		if m := drivePathRe.FindStringSubmatch(strings.TrimSpace(p)); m != nil {
+			return strings.ToUpper(m[1]) + ":"
+		}
+	}
+	return ""
 }
 
 type appRule struct {
