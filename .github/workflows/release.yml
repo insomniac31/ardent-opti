@@ -1,0 +1,28 @@
+# Builds the installer and attaches it to each published release.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: Install Pillow (icon generation)
+        run: sudo apt-get update && sudo apt-get install -y python3-pil
+      - name: Placeholder payload so setup tests compile
+        run: mkdir -p setup/payload && touch setup/payload/ArdentOpti.exe
+      - name: Build
+        run: sh build.sh
+      - name: Attach installer to the release
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/ArdentOpti-Setup.exe dist/ArdentOpti-Setup.exe.sha256 --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
