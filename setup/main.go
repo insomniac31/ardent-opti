@@ -22,7 +22,7 @@ var payload []byte
 
 const (
 	appName      = "Ardent Opti"
-	appVersion   = "0.6.0"
+	appVersion   = "0.7.0"
 	exeName      = "ArdentOpti.exe"
 	uninstallKey = `Software\Microsoft\Windows\CurrentVersion\Uninstall\ArdentOpti`
 )
